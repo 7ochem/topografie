@@ -14,6 +14,11 @@ function storeKey(packId) {
 // Practice has started on a pack: any question answered (`items` as stored)
 const isStarted = items => Object.values(items).some(it => it && it.seen > 0);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Usage stats (GoatCounter: no cookies, nothing about the player). Skipped while count.js is blocked or still
+// loading; count.js itself skips localhost.
+function countEvent(path, title) {
+  if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path, title, event: true });
+}
 
 // Runs one lesson pack. Everything it attaches is removed again when `signal` aborts (switching packs).
 function runGame(PACK, M, signal) {
@@ -873,7 +878,9 @@ on(document, 'keydown', e => {
   if (k === 'h' && !c.done && (m === 'wat' || m === 'waar')) { (m === 'waar' ? hintWaar : hintWat)(r); return; }
 });
 
-function setMode(mode, showHelp = false) {
+// shouldCount: false for the mode a map opens in by itself, so only modes the player picks are counted
+function setMode(mode, showHelp = false, shouldCount = true) {
+  if (shouldCount && mode !== state.mode) countEvent('modus/' + HELP[mode].title, PACK.title);
   state.mode = mode;
   setHover(null); showTip(null); svg.dataset.cur = '';
   document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
@@ -1482,7 +1489,7 @@ function boot() {
   refreshDone();
   fitAll(false);
   // Already practised on this map: start at Voortgang, so you see where you are; new maps start with Bekijken
-  setMode(isStarted(prog.items) ? 'voortgang' : 'verkennen', true);
+  setMode(isStarted(prog.items) ? 'voortgang' : 'verkennen', true, false);
 }
 boot();
 window.__topo = { hitsAt, state, BY, M, view, upp };

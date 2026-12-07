@@ -55,6 +55,7 @@ async function openPack(id) {
   $('#backbtn').addEventListener('click', showChooser, { signal: ctrl.signal });
   runGame(entry.pack, map, ctrl.signal);
   current = { id, ctrl };
+  countEvent('kaart/' + entry.pack.title, entry.pack.title);
 }
 function showChooser() {
   opening++;

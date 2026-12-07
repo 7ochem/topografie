@@ -12,6 +12,9 @@ no browser dependencies.
 - `npm test` (`tools/test/smoke.spec.js`): per map, only its data loaded, every name hit on its own spot,
   a Wat is dit? round, a Proeftoets; plus phone size. Run after every change. Not covered: hover, highlight rings.
 - Test/debug hooks, keep: `window.__topo` (`hitsAt`, `state`, `BY`, `M`, `view`, `upp`), `window.__topoShell`.
+- Stats: GoatCounter, dashboard https://7ochem-topografie.goatcounter.com (script in `index.html`; no cookies, no
+  player data). Events via `countEvent`: `kaart/<title>` on pack open, `modus/<help title>` when the player
+  picks a mode (not the mode a pack opens in). Localhost is not counted.
 
 ## Files
 
@@ -20,7 +23,7 @@ no browser dependencies.
 | `public/index.html` | Markup only: start screen `#chooser`, game `#app`, help overlay `#help` |
 | `public/css/topo.css` | All styles; colours as `:root` variables; map art from "Map art" |
 | `public/js/packs.js` | Lesson packs (names lists); `PACKS` = start screen order, map file, thumbnail |
-| `public/js/game.js` | Globals `storeKey`, `isStarted`, `esc` (shared with shell); `runGame(PACK, M, signal)` = one open map, all listeners removed when `signal` aborts |
+| `public/js/game.js` | Globals `storeKey`, `isStarted`, `esc`, `countEvent` (shared with shell); `runGame(PACK, M, signal)` = one open map, all listeners removed when `signal` aborts |
 | `public/js/shell.js` | Start screen, map fetch (cached per visit), open/close pack |
 | `public/maps/<id>.json` | Map data of one pack. Generated: never edit by hand |
 | `public/maps/<id>-thumb.svg` | Start screen card picture |
