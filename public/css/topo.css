@@ -122,6 +122,22 @@ nav.modes button[aria-pressed="true"] { background: var(--ink); color: var(--pap
   .stage { flex-direction: row; }
   .panel { width: 380px; max-height: none; }
 }
+/* Phone: the whole page scrolls in 'read', the head folds to one line (states: layout() in game.js) */
+@media (max-width: 600px) {
+  #app[data-view="read"] { height: auto; min-height: 100%; padding-top: var(--head-h, 0px); }
+  #app[data-view="read"] .stage { flex: none; }
+  #app[data-view="read"] .mapwrap { flex: none; height: 45vh; height: 45svh; }
+  #app[data-view="read"] .panel { max-height: none; overflow: visible; }
+  #app[data-view="read"] .top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10; background: var(--desk); padding-block: 8px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  #app[data-view="read"][data-head="compact"] .top { box-shadow: 0 1px 0 var(--line); }
+  #app[data-head="compact"] :is(nav.modes, .scorego, .tab .tt b, .back span) { display: none; }
+  #app[data-head="compact"] .tab .tt span { font: italic 600 20px/1.05 var(--font-title); color: var(--ink); }
+  #app[data-head="compact"] .back svg { transform: rotate(-90deg); }
+  #app[data-head="compact"] .score { pointer-events: none; }
+}
 
 /* Panel content */
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -361,8 +377,8 @@ nav.modes button[aria-pressed="true"] { background: var(--ink); color: var(--pap
 #map .dashed { fill: none; stroke: var(--ink); stroke-width: .9; stroke-dasharray: 3 2.2; }
 /* Outline of an area that the sheet does not draw (Hondsrug): small dots, so it does not look like a border */
 #map .dotted { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0 4.6; }
-#map .river { fill: none; stroke: var(--ink); stroke-width: .9; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-#map .canal { fill: none; stroke: transparent; stroke-width: 2; vector-effect: non-scaling-stroke; }
+/* Canals as a black line like rivers (the sheets draw the Suez and Panama canals) */
+#map .river, #map .canal { fill: none; stroke: var(--ink); stroke-width: .9; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 #map .caret { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
 #map .city { fill: var(--ink); }
 #map .frame { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -409,6 +425,10 @@ nav.modes button[aria-pressed="true"] { background: var(--ink); color: var(--pap
 #map .sel.watr { fill: var(--hi); fill-opacity: .2; }
 #map .mtn.sel .caret { stroke: var(--hi); stroke-width: 1.8; }
 #map .qline { fill: none; stroke: var(--hi); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: .9; }
+/* Outline of a chosen or hovered land, area or water: thinner than the line of a river */
+#map .selarea, #map .hovarea { fill: none; stroke: var(--hi); stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#map .selarea { stroke-width: 2.5; opacity: .9; }
+#map .hovarea { stroke-width: 1.5; opacity: .65; }
 #map .ring { fill: none; stroke: var(--hi); stroke-width: 3; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; animation: pulseRing 1.4s ease-in-out infinite; }
 #map .mtnhi { fill: var(--hi); fill-opacity: .18; }
 #map .qmark { fill: var(--hi); }

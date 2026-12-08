@@ -412,7 +412,8 @@ function setHl(next) {
   }
   renderFx();
 }
-// Ring, line or mountain circles for one item; `c` = class names and ring radius (screen pixels) per kind
+// Ring, line or mountain circles for one item; `c` = class names and ring radius (screen pixels) per kind.
+// c.area: outline class for countries, states and seas (their fill does not show when Kleuren colours them)
 function itemShapes(it, c) {
   const u = upp(), ring = (p, r) => `<circle class="${c.ring}" cx="${p[0]}" cy="${p[1]}" r="${(r * u).toFixed(2)}"/>`;
   const line = () => `<path class="${c.line}" d="${M.lines[it.id]}"/>`;
@@ -420,13 +421,14 @@ function itemShapes(it, c) {
   if (it.kind === 'river') return line();
   if (it.kind === 'canal') return line() + ring(M.labels[it.id], c.canalR);
   if (it.kind === 'mtn') return `<g class="${c.mtn}">` + caretsOf(it.id).map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="9"/>`).join('') + '</g>';
+  if (c.area) return `<path class="${c.area}" d="${M.countries[it.id] || M.states[it.id] || M.waters[it.id]}"/>`;
   return '';
 }
 function renderFx() {
   const g = svg.getElementById('fx');
   if (!hl) { g.innerHTML = ''; return; }
   const u = upp(), it = BY[hl.id];
-  let s = itemShapes(it, { ring: 'ring', line: 'qline', mtn: 'mtnhi', cityR: 11, canalR: 14 });
+  let s = itemShapes(it, { ring: 'ring', line: 'qline', mtn: 'mtnhi', cityR: 11, canalR: 14, area: hl.style === 'sel' ? 'selarea' : '' });
   if (it.kind === 'sea' && hl.style === 'q') { const p = M.labels[it.id]; s = `<circle class="qmark" cx="${p[0]}" cy="${p[1]}" r="${(13 * u).toFixed(2)}"/><text class="qmark-t" x="${p[0]}" y="${p[1]}" style="font-size:${(15 * u).toFixed(2)}px">?</text>`; }
   g.innerHTML = s;
   g.classList.toggle('blink', !!hl.blink);
@@ -443,7 +445,7 @@ function setHover(id) {
 }
 function renderHover() {
   const g = svg.getElementById('hov');
-  g.innerHTML = hoverId ? itemShapes(BY[hoverId], { ring: 'hring', line: 'hline', mtn: 'mtnhov', cityR: 9, canalR: 12 }) : '';
+  g.innerHTML = hoverId ? itemShapes(BY[hoverId], { ring: 'hring', line: 'hline', mtn: 'mtnhov', cityR: 9, canalR: 12, area: 'hovarea' }) : '';
 }
 const tipEl = $('#tip');
 function showTip(id, cx, cy) {
@@ -904,6 +906,46 @@ on($('#modes'), 'click', e => { const b = e.target.closest('button[data-mode]');
 on($('#scorebtn'), 'click', () => setMode('voortgang', true));
 on($('#scorego'), 'click', () => setMode('voortgang', true));
 
+/* ---------- Phone layout (styles: "Phone" in topo.css) ---------- */
+// #app[data-view]: 'explore' = Bekijken, as on larger screens; 'play' = a question on screen: map first, the panel
+// scrolls; 'read' = setup, end of round, checked Proeftoets, Voortgang: the whole page scrolls.
+// #app[data-head] (phones only): 'compact' while playing, and in 'read' once scrolled past the head. The arrow of a
+// compact head opens it: in 'play' until the next question, in 'read' by scrolling back to the top.
+const PHONE = matchMedia('(max-width: 600px)');
+const appEl = $('#app'), topEl = $('.top'), backBtn = $('#backbtn');
+let pageView = '', isHeadOpen = false, questionKey = '', isScrolled = false;
+function viewOf() {
+  const m = state.mode, r = state.rounds[m];
+  if (m === 'verkennen') return 'explore';
+  if (m === 'voortgang' || !r || state.setupOpen[m] || r.over || r.graded) return 'read';
+  return 'play';
+}
+function layout() {
+  const v = viewOf();
+  if (v !== pageView) { pageView = v; isScrolled = false; window.scrollTo(0, 0); }
+  const key = v === 'play' ? state.mode + state.rounds[state.mode].i : '';
+  if (key !== questionKey) { questionKey = key; isHeadOpen = false; }
+  const isCompact = PHONE.matches && ((v === 'play' && !isHeadOpen) || (v === 'read' && isScrolled));
+  appEl.dataset.view = v;
+  appEl.dataset.head = isCompact ? 'compact' : 'full';
+  const label = isCompact ? 'Menu openklappen' : 'Andere kaart kiezen';
+  backBtn.setAttribute('aria-label', label); backBtn.title = label;
+  // In 'read' the head is fixed on top of the page; the page keeps the room of the full head, so folding moves nothing
+  if (v === 'read' && !isCompact) appEl.style.setProperty('--head-h', topEl.offsetHeight + 'px');
+}
+on(PHONE, 'change', layout);
+on(window, 'scroll', () => {
+  if (pageView !== 'read' || !PHONE.matches || isScrolled === window.scrollY > 10) return;
+  isScrolled = !isScrolled; layout();
+}, { passive: true });
+// Capture: runs before the back action of shell.js, which it stops while the head is compact
+on(topEl, 'click', e => {
+  if (appEl.dataset.head !== 'compact' || !e.target.closest('#backbtn')) return;
+  e.stopPropagation();
+  if (pageView === 'read') window.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
+  else { isHeadOpen = true; layout(); }
+}, { capture: true });
+
 /* ---------- Rounds ---------- */
 function startRound(mode, ids) {
   let queue;
@@ -1184,7 +1226,8 @@ function lenToggles(cur, act) {
   return `<div class="toggles">${[[10, '10 vragen'], [20, '20 vragen'], [0, 'Alles']].map(([v, l]) => `<button data-act="${act}" data-len="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
 }
 
-function render() {
+function render() { renderPanel(); layout(); }
+function renderPanel() {
   const m = state.mode;
   if (m === 'verkennen') return renderVerkennen();
   if (m === 'voortgang') return renderVoortgang();
@@ -1410,6 +1453,8 @@ on(panel, 'click', e => {
   if (act === 'pick') {
     const id = b.dataset.id;
     if (m === 'voortgang') { state.sel = id; setMode('verkennen'); focusItem(id, 320); return; }
+    // The same name again while zoomed in: back to the whole map (and the next time zoomed in again)
+    if (state.sel === id && view.s > fitScale() * 1.05) { fitAll(); return; }
     state.sel = id; state.selAlso = [];
     setHl({ id, style: 'sel' }); focusItem(id, 320); render(); return;
   }

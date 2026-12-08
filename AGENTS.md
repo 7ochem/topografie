@@ -7,8 +7,9 @@ no browser dependencies.
 
 ## Run and test
 
-- Setup: `npm install && npx playwright install chromium` (Playwright = only dependency, test only).
-- `npm start` serves `public/` at http://localhost:8000. `file://` fails (map data is fetched).
+- Setup, `npm start`, other port, contributing and copyright rules for people: `README.md` (Dutch).
+  Port 8000 is often taken (user runs other projects there); the server stops with EADDRINUSE then.
+  Playwright = only dependency (test only); the test uses its own port (4173).
 - `npm test` (`tools/test/smoke.spec.js`): per map, only its data loaded, every name hit on its own spot,
   a Wat is dit? round, a Proeftoets; plus phone size. Run after every change. Not covered: hover, highlight rings.
 - Test/debug hooks, keep: `window.__topo` (`hitsAt`, `state`, `BY`, `M`, `view`, `upp`), `window.__topoShell`.
@@ -30,6 +31,8 @@ no browser dependencies.
 | `.github/workflows/pages.yml` | Pages deploy (Settings → Pages → Source: GitHub Actions) |
 | `tools/serve.mjs` | Static server (`npm start`, test) |
 | `tools/maps/` | Scripts that made each map; setup in its README |
+| `README.md` | For people (Dutch): run, contribute, copyright, map sources, license. Keep in sync with rule changes |
+| `LICENSE` | MIT, code only. Map data: source licenses (OSM-based maps ODbL), see README |
 
 Gitignored, never commit: worksheet photos (`fotos/`), `osm-*.geojson`, other source data. Worksheets are
 copyrighted: never commit them or images made from them.
@@ -100,6 +103,10 @@ scalebar: { x, y, len, label, tick?, mid?, textDy? } | null
   Proeftoets, Voortgang, Geef een hint, Ik weet het niet, Nog een keer, Aanpassen, Instellingen, Namen, Kleuren.
 - Code, comments, names: English. Plain JS, classic `defer` scripts.
 - Laptop and touch: hover only adds; laptop keys 1-4, H, Enter, +, -, 0, Esc.
+- Phone (≤600px; tablet/laptop unchanged): `layout()` (game.js) sets `#app[data-view]`: `explore` (Bekijken),
+  `play` (question on screen: map first, panel scrolls), `read` (setup, round end, checked Proeftoets, Voortgang:
+  page scrolls, head fixed on top); and `#app[data-head]`: `compact` in `play`, and in `read` once scrolled.
+  Compact = arrow down, chapter, map title, stars; the arrow opens it (until the next question). Styles: "Phone" in topo.css.
 - Map must look like the sheet: black lines on white, light grey neighbours (never dark), same frame, inset,
   scale bar. Water always specks or stipple, never plain white. Big lakes (IJsselmeer, Markermeer, Bodensee):
   cut from land so they get the sea pattern; dikes between them as lines (Duitsland). `base.lakes` (light grey):
