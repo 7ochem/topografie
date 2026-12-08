@@ -74,7 +74,8 @@ base:  { grey, white, land, ink?, borders, heavy, dashed, dotted?, lakes, decor[
          does not draw (Hondsrug); decor = extra rivers/canals; dots = unnamed city dots ([[x, y], ...], decoration)
 areaFill: { <id>: 'grey' }                 list items drawn grey, not white (neighbour provinces, countries)
 countries, states, waters, lines: { <id>: svg path }   list items
-cities: { <id>: [x, y] }, carets: { <key>: [[x, y], ...] }, labels: { <id>: [x, y] }
+cities: { <id>: [x, y] }, carets: { <key>: [[x, y], ...] }, labels: { <id>: [x, y] } (name spot)
+nums: { <id>: [x, y] }                     Proeftoets number spot of areas: middle of the biggest circle (tools/maps/nums.py)
 scalebar: { x, y, len, label, tick?, mid?, textDy? } | null
 ```
 
@@ -133,7 +134,8 @@ Always from photos of the worksheet. Never trace the map from the photo: build f
 5. Build and fit (`tools/maps/`, setup in its README): `rect.py` rectifies the photo to the frame (corners, then
    bent-page correction); `icp.py` fits data to drawn lines and dots (Mercator + small polynomial warp);
    `build.py` builds land, list areas, waters, label points; `final.mjs` the inset.
-6. Write `public/maps/<id>.json` and `<id>-thumb.svg`, add to `PACKS`, set `credit`.
+6. Write `public/maps/<id>.json` and `<id>-thumb.svg`, add to `PACKS`, set `credit`; then run `tools/maps/nums.py`
+   (adds `nums` to every map).
 7. Check: `npm test`, no label overlap with Namen on, side-by-side with the photo, phone size. Show the user
    screenshots before done; ask about anything that differs from the sheet.
 

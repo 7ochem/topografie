@@ -1111,7 +1111,8 @@ function startToets(ids) {
 function numPoint(id) {
   const it = BY[id], u = upp();
   if (it.kind === 'city') { const p = M.cities[id]; return { x: p[0] + 13 * u, y: p[1] - 13 * u, dot: p }; }
-  const p = labelPoint(id); return { x: p[0], y: p[1] };
+  // Areas: the middle of the biggest circle that fits (M.nums, made by tools/maps/nums.py); the name has its own spot
+  const p = (M.nums && M.nums[id]) || labelPoint(id); return { x: p[0], y: p[1] };
 }
 function renderNums() {
   const g = svg.getElementById('nums');

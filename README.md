@@ -7,11 +7,9 @@ Spelen: https://7ochem.github.io/topografie/
 
 ## Lokaal draaien
 
-Nodig: [Node.js](https://nodejs.org/) 20 of nieuwer.
+Nodig: [Node.js](https://nodejs.org/) 20 of nieuwer. Meer niet: de server gebruikt alleen wat in Node zit.
 
 ```bash
-npm install
-npx playwright install chromium
 npm start
 ```
 
@@ -24,7 +22,14 @@ Is poort 8000 al bezet? Kies dan een andere poort:
 npm start -- 8001
 ```
 
-Testen:
+Testen kan met [Playwright](https://playwright.dev/). Installeer dat de eerste keer:
+
+```bash
+npm install
+npx playwright install chromium
+```
+
+Daarna:
 
 ```bash
 npm test

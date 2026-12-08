@@ -319,7 +319,8 @@ nav.modes button[aria-pressed="true"] { background: var(--ink); color: var(--pap
 /* Emoji feedback */
 .fxl { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; opacity: .9; } /* emoji on the map: a little see-through */
 .fxring { position: absolute; border-radius: 50%; border: 4px solid #ff8a2b; box-sizing: border-box; will-change: transform, opacity; }
-.fxemo, .emo, .emo-t { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; line-height: 1; }
+/* Noto (web font) before Segoe UI Emoji: the Windows 10 emoji have a thick black outline */
+.fxemo, .emo, .emo-t { font-family: "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif; line-height: 1; }
 .fxemo { position: absolute; will-change: transform, opacity; }
 .fb .emo { display: inline-block; font-size: 22px; margin-right: 8px; vertical-align: -3px; animation: emoIn .45s cubic-bezier(.3, 1.6, .5, 1); }
 .emo-t { font-size: .9em; font-style: normal; }

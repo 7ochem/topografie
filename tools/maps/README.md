@@ -53,6 +53,9 @@ out geom;
 
 ## Per map
 
+After building a map, run `nums.py` (from this folder): it adds `nums` to every map in `public/maps/`, the spot
+of the Proeftoets number for each land, area and water.
+
 - `noord-midden-amerika/`: stereographic projection fitted to the city dots and lines of the photo
   (`fit.mjs`, `chamfer.mjs`), mountain carets traced from the photo (`carets.mjs`), `build.mjs` writes the data.
 - `zeeland/`: frame and projection from the photo (`frame.mjs`, `rect.py`, `align.py`), OpenStreetMap land and
